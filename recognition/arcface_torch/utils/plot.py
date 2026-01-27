@@ -4,8 +4,8 @@ import sys
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from menpo.visualize.viewmatplotlib import sample_colours_from_colourmap
 from prettytable import PrettyTable
+from menpo.visualize.viewmatplotlib import sample_colours_from_colourmap
 from sklearn.metrics import roc_curve, auc
 
 with open(sys.argv[1], "r") as f:

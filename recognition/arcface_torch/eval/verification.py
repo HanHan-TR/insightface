@@ -1,4 +1,4 @@
-"""Helper for evaluation on the Labeled Faces in the Wild dataset 
+"""Helper for evaluation on the Labeled Faces in the Wild dataset
 """
 
 # MIT License
@@ -148,7 +148,9 @@ def calculate_val(thresholds,
             _, far_train[threshold_idx] = calculate_val_far(
                 threshold, dist[train_set], actual_issame[train_set])
         if np.max(far_train) >= far_target:
-            f = interpolate.interp1d(far_train, thresholds, kind='slinear')
+            f = interpolate.interp1d(far_train, thresholds, kind='slinear')  # !! raise ValueError("Expect x to not have duplicates")
+            # 解决办法：scipy版本问题，解决方法是：downgrade scipy to scipy 1.8.1
+            # ref： https://github.com/deepinsight/insightface/issues/2290
             threshold = f(far_target)
         else:
             threshold = 0.0
@@ -196,6 +198,7 @@ def evaluate(embeddings, actual_issame, nrof_folds=10, pca=0):
                                       nrof_folds=nrof_folds)
     return tpr, fpr, accuracy, val, val_std, far
 
+
 @torch.no_grad()
 def load_bin(path, image_size):
     try:
@@ -222,6 +225,7 @@ def load_bin(path, image_size):
             print('loading bin', idx)
     print(data_list[0].shape)
     return data_list, issame_list
+
 
 @torch.no_grad()
 def test(data_set, backbone, batch_size, nfolds=10):
@@ -285,6 +289,10 @@ def dumpR(data_set,
     issame_list = data_set[1]
     embeddings_list = []
     time_consumed = 0.0
+
+    # !! 新增代码，初始化label，解决 undefined name '_label'
+    _label = np.zeros((batch_size,)) if label_shape is None else np.zeros(label_shape)
+
     for i in range(len(data_list)):
         data = data_list[i]
         embeddings = None
@@ -298,8 +306,11 @@ def dumpR(data_set,
             if data_extra is None:
                 db = mx.io.DataBatch(data=(_data,), label=(_label,))
             else:
+                _data_extra = nd.slice_axis(data_extra, axis=0, begin=bb - batch_size, end=bb)  # !! 新增代码，解决：undefined name '_data_extra'
                 db = mx.io.DataBatch(data=(_data, _data_extra),
                                      label=(_label,))
+
+            model = backbone  # !! 增加的代码，解决：undefined name 'model'
             model.forward(db, is_train=False)
             net_out = model.get_outputs()
             _embeddings = net_out[0].asnumpy()

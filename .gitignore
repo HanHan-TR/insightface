@@ -101,3 +101,12 @@ ENV/
 .mypy_cache/
 
 .DS_Store
+
+
+# 模型文件
+*.pth
+*.pkl
+*.pt
+
+
+work_dirs/

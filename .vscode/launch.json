@@ -1,0 +1,46 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    
+    // Python调试配置文件，包含单GPU和多GPU分布式训练的调试配置
+    "version": "0.2.0",
+    "configurations": [
+        // 配置1：调试当前打开的Python文件, 适用于单GPU训练脚本
+        {
+            "name": "Python Debugger: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}", // 调试当前打开的文件
+            "console": "integratedTerminal",
+            "justMyCode": false, // 设置为false可以进入第三方库（如torch）的代码
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}",  // 将工作区路径添加到PYTHONPATH，确保模块可以被正确导入
+                "CUDA_VISIBLE_DEVICES": "2"  // 指定使用的GPU设备，这里设置为2表示使用第3块GPU
+            },
+            "cwd": "${workspaceFolder}" // 设置工作目录为工作区路径
+        },
+
+        // 配置2：使用torchrun调试当前打开的Python文件, 适用于多GPU分布式训练脚本
+        {
+            "name": "Torchrun Debugger: Current File",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "torch.distributed.run", // 关键：指定运行torchrun模块，它是torch.distributed.run的接口
+            "args": [
+                "--nnodes", "1",  // 指定节点数量，节点数量为1表示单机训练
+                "--nproc_per_node", "2", // 指定每个节点的进程数量，这里设置为2表示使用2个GPU进行训练
+                "${file}", // 调试当前打开的文件路径 注意：需要使用相对于工作目录（cmd）的路径，不要包含绝对路径
+                //"--your_script_arg1", "value1", // 你的训练脚本的其他参数
+                // "--your_script_arg2", "value2"
+            ],
+            "console": "integratedTerminal",
+            "justMyCode": false, // 设置为false可以进入第三方库（如torch）的代码
+            "env": {
+                "PYTHONPATH": "${workspaceFolder}",  // 将工作区路径添加到PYTHONPATH，确保模块可以被正确导入
+                "CUDA_VISIBLE_DEVICES": "1,2"  // 指定使用物理GPU 2和3。在程序内部，它们将被识别为cuda:0和cuda:1。
+            },
+            "cwd": "${workspaceFolder}" // 设置工作目录为工作区路径
+        }
+    ]
+}

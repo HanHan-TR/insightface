@@ -3,6 +3,7 @@ import torch.nn as nn
 from timm.models.layers import DropPath, to_2tuple, trunc_normal_
 from typing import Optional, Callable
 
+
 class Mlp(nn.Module):
     def __init__(self, in_features, hidden_features=None, out_features=None, act_layer=nn.ReLU6, drop=0.):
         super().__init__()
@@ -52,10 +53,10 @@ class Attention(nn.Module):
         self.proj_drop = nn.Dropout(proj_drop)
 
     def forward(self, x):
-        
+
         with torch.cuda.amp.autocast(True):
             batch_size, num_token, embed_dim = x.shape
-            #qkv is [3,batch_size,num_heads,num_token, embed_dim//num_heads]
+            # qkv is [3,batch_size,num_heads,num_token, embed_dim//num_heads]
             qkv = self.qkv(x).reshape(
                 batch_size, num_token, 3, self.num_heads, embed_dim // self.num_heads).permute(2, 0, 3, 1, 4)
         with torch.cuda.amp.autocast(False):
@@ -83,7 +84,7 @@ class Block(nn.Module):
                  attn_drop: float = 0.,
                  drop_path: float = 0.,
                  act_layer: Callable = nn.ReLU6,
-                 norm_layer: str = "ln", 
+                 norm_layer: str = "ln",
                  patch_n: int = 144):
         super().__init__()
 
@@ -102,7 +103,7 @@ class Block(nn.Module):
         mlp_hidden_dim = int(dim * mlp_ratio)
         self.mlp = Mlp(in_features=dim, hidden_features=mlp_hidden_dim,
                        act_layer=act_layer, drop=drop)
-        self.extra_gflops = (num_heads * patch_n * (dim//num_heads)*patch_n * 2) / (1000**3)
+        self.extra_gflops = (num_heads * patch_n * (dim // num_heads) * patch_n * 2) / (1000**3)
 
     def forward(self, x):
         x = x + self.drop_path(self.attn(self.norm1(x)))
@@ -152,8 +153,8 @@ class VisionTransformer(nn.Module):
                  drop_path_rate: float = 0.,
                  hybrid_backbone: Optional[None] = None,
                  norm_layer: str = "ln",
-                 mask_ratio = 0.1,
-                 using_checkpoint = False,
+                 mask_ratio=0.1,
+                 using_checkpoint=False,
                  ):
         super().__init__()
         self.num_classes = num_classes
@@ -174,7 +175,7 @@ class VisionTransformer(nn.Module):
 
         # stochastic depth decay rule
         dpr = [x.item() for x in torch.linspace(0, drop_path_rate, depth)]
-        patch_n = (img_size//patch_size)**2
+        patch_n = (img_size // patch_size)**2
         self.blocks = nn.ModuleList(
             [
                 Block(dim=embed_dim, num_heads=num_heads, mlp_ratio=mlp_ratio, qkv_bias=qkv_bias, qk_scale=qk_scale,
@@ -220,7 +221,7 @@ class VisionTransformer(nn.Module):
 
     def get_classifier(self):
         return self.head
-    
+
     def random_masking(self, x, mask_ratio=0.1):
         """
         Perform per-sample random masking by per-sample shuffling.
@@ -266,7 +267,7 @@ class VisionTransformer(nn.Module):
             else:
                 x = func(x)
         x = self.norm(x.float())
-        
+
         if self.training and self.mask_ratio > 0:
             mask_tokens = self.mask_token.repeat(x.shape[0], ids_restore.shape[1] - x.shape[1], 1)
             x_ = torch.cat([x[:, :, :], mask_tokens], dim=1)  # no cls token

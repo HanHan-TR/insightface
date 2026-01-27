@@ -22,7 +22,7 @@ config.interclass_filtering_threshold = 0
 config.fp16 = False
 config.batch_size = 128
 
-# For SGD 
+# For SGD
 config.optimizer = "sgd"
 config.lr = 0.1
 config.momentum = 0.9
@@ -37,7 +37,7 @@ config.verbose = 2000
 config.frequent = 10
 
 # For Large Sacle Dataset, such as WebFace42M
-config.dali = False 
+config.dali = False
 config.dali_aug = False
 
 # Gradient ACC
@@ -50,11 +50,11 @@ config.seed = 2048
 config.num_workers = 2
 
 # WandB Logger
-config.wandb_key = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+config.wandb_key = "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"
 config.suffix_run_name = None
 config.using_wandb = False
 config.wandb_entity = "entity"
 config.wandb_project = "project"
 config.wandb_log_all = True
 config.save_artifacts = False
-config.wandb_resume = False # resume wandb run: Only if the you wand t resume the last run that it was interrupted
+config.wandb_resume = False  # resume wandb run: Only if the you wand t resume the last run that it was interrupted

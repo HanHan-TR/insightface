@@ -17,9 +17,9 @@ import torch
 from skimage import transform as trans
 from backbones import get_model
 from sklearn.metrics import roc_curve, auc
+from prettytable import PrettyTable
 
 from menpo.visualize.viewmatplotlib import sample_colours_from_colourmap
-from prettytable import PrettyTable
 from pathlib import Path
 
 import sys
@@ -177,8 +177,7 @@ def get_image_feature(img_path, files_list, model_path, epoch, gpu_id):
         batch_data[2 * (img_index - batch * batch_size) + 1][:] = input_blob[1]
         if (img_index + 1) % batch_size == 0:
             print('batch', batch)
-            img_feats[batch * batch_size:batch * batch_size +
-                                         batch_size][:] = embedding.forward_db(batch_data)
+            img_feats[batch * batch_size:batch * batch_size + batch_size][:] = embedding.forward_db(batch_data)
             batch += 1
         faceness_scores.append(name_lmk_score[-1])
 
@@ -196,8 +195,7 @@ def get_image_feature(img_path, files_list, model_path, epoch, gpu_id):
         batch_data[2 * img_index + 1][:] = input_blob[1]
         if (img_index + 1) % rare_size == 0:
             print('batch', batch)
-            img_feats[len(files) -
-                      rare_size:][:] = embedding.forward_db(batch_data)
+            img_feats[len(files) - rare_size:][:] = embedding.forward_db(batch_data)
             batch += 1
         faceness_scores.append(name_lmk_score[-1])
     faceness_scores = np.array(faceness_scores).astype(np.float32)
@@ -388,8 +386,7 @@ if use_flip_test:
     # concat --- F1
     # img_input_feats = img_feats
     # add --- F2
-    img_input_feats = img_feats[:, 0:img_feats.shape[1] //
-                                     2] + img_feats[:, img_feats.shape[1] // 2:]
+    img_input_feats = img_feats[:, 0:img_feats.shape[1] // 2] + img_feats[:, img_feats.shape[1] // 2:]
 else:
     img_input_feats = img_feats[:, 0:img_feats.shape[1] // 2]
 

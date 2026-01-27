@@ -15,14 +15,12 @@ from sklearn.preprocessing import normalize
 from torch.utils.data import DataLoader
 from onnx_helper import ArcFaceORT
 
-SRC = np.array(
-    [
-        [30.2946, 51.6963],
-        [65.5318, 51.5014],
-        [48.0252, 71.7366],
-        [33.5493, 92.3655],
-        [62.7299, 92.2041]]
-    , dtype=np.float32)
+SRC = np.array([
+    [30.2946, 51.6963],
+    [65.5318, 51.5014],
+    [48.0252, 71.7366],
+    [33.5493, 92.3655],
+    [62.7299, 92.2041]], dtype=np.float32)
 SRC[:, 0] += 8.0
 
 

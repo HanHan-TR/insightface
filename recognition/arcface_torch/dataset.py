@@ -20,11 +20,11 @@ def get_dataloader(
     root_dir,
     local_rank,
     batch_size,
-    dali = False,
-    dali_aug = False,
-    seed = 2048,
-    num_workers = 2,
-    ) -> Iterable:
+    dali=False,
+    dali_aug=False,
+    seed=2048,
+    num_workers=2,
+) -> Iterable:
 
     rec = os.path.join(root_dir, 'train.rec')
     idx = os.path.join(root_dir, 'train.idx')
@@ -42,10 +42,10 @@ def get_dataloader(
     # Image Folder
     else:
         transform = transforms.Compose([
-             transforms.RandomHorizontalFlip(),
-             transforms.ToTensor(),
-             transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]),
-             ])
+            transforms.RandomHorizontalFlip(),
+            transforms.ToTensor(),
+            transforms.Normalize(mean=[0.5, 0.5, 0.5], std=[0.5, 0.5, 0.5]),
+        ])
         train_set = ImageFolder(root_dir, transform)
 
     # DALI
@@ -75,6 +75,7 @@ def get_dataloader(
     )
 
     return train_loader
+
 
 class BackgroundGenerator(threading.Thread):
     def __init__(self, generator, local_rank, max_prefetch=6):
@@ -163,7 +164,9 @@ class MXFaceDataset(Dataset):
         label = header.label
         if not isinstance(label, numbers.Number):
             label = label[0]
-        label = torch.tensor(label, dtype=torch.long)
+
+        # ! 修改前的代码 label = torch.tensor(label, dtype=torch.long), 可能会报错：'numpy.float32' object cannot be interpreted as an integer
+        label = torch.tensor(int(label), dtype=torch.long)  # !! 修改后的代码
         sample = mx.image.imdecode(img).asnumpy()
         if self.transform is not None:
             sample = self.transform(sample)
@@ -194,10 +197,10 @@ def dali_data_iter(
     batch_size: int, rec_file: str, idx_file: str, num_threads: int,
     initial_fill=32768, random_shuffle=True,
     prefetch_queue_depth=1, local_rank=0, name="reader",
-    mean=(127.5, 127.5, 127.5), 
+    mean=(127.5, 127.5, 127.5),
     std=(127.5, 127.5, 127.5),
     dali_aug=False
-    ):
+):
     """
     Parameters:
     ----------
@@ -216,17 +219,21 @@ def dali_data_iter(
         img = fn.resize(img, resize_x=resize_size, resize_y=resize_size)
         img = fn.resize(img, size=(image_size, image_size))
         return img
+
     def dali_random_gaussian_blur(img, window_size):
         img = fn.gaussian_blur(img, window_size=window_size * 2 + 1)
         return img
+
     def dali_random_gray(img, prob_gray):
         saturate = fn.random.coin_flip(probability=1 - prob_gray)
         saturate = fn.cast(saturate, dtype=types.FLOAT)
         img = fn.hsv(img, saturation=saturate)
         return img
+
     def dali_random_hsv(img, hue, saturation):
         img = fn.hsv(img, hue=hue, saturation=saturation)
         return img
+
     def multiplexing(condition, true_case, false_case):
         neg_condition = condition ^ True
         return condition * true_case + neg_condition * false_case
@@ -246,7 +253,7 @@ def dali_data_iter(
     condition_flip = fn.random.coin_flip(probability=0.5)
     with pipe:
         jpegs, labels = fn.readers.mxnet(
-            path=rec_file, index_path=idx_file, initial_fill=initial_fill, 
+            path=rec_file, index_path=idx_file, initial_fill=initial_fill,
             num_shards=world_size, shard_id=rank,
             random_shuffle=random_shuffle, pad_last_batch=False, name=name)
         images = fn.decoders.image(jpegs, device="mixed", output_type=types.RGB)
@@ -264,8 +271,12 @@ def dali_data_iter(
     return DALIWarper(DALIClassificationIterator(pipelines=[pipe], reader_name=name, ))
 
 
-@torch.no_grad()
+# @torch.no_grad()
 class DALIWarper(object):
+    # !! 修改后的代码，以解决如下问题：
+    # !! Decorating classes is deprecated and will be disabled in future versions. You should only decorate functions or methods.
+    # !! To preserve the current behavior of class decoration, you can directly decorate the `__init__` method and nothing else.
+    @torch.no_grad()
     def __init__(self, dali_iter):
         self.iter = dali_iter
 
